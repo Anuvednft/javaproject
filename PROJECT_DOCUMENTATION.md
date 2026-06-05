@@ -1,4 +1,4 @@
-# Resume Projects — Professional Documentation
+Professional Documentation
 
 > **Author:** [Your Name]
 > **Technologies:** Java 17 · Spring Boot 3 · React 18 · Spring Security · JWT · Hibernate/JPA · MySQL / H2
