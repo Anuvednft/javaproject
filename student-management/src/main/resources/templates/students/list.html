@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students | SMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><h1>📚 SMS</h1><p>Student Management System</p></div>
+    <div class="nav-section">
+        <div class="nav-section-label">Main</div>
+        <a href="/" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="/students" class="nav-item active"><span class="nav-icon">👥</span> Students</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-label">Academics</div>
+        <a href="/attendance/mark" class="nav-item"><span class="nav-icon">📋</span> Mark Attendance</a>
+        <a href="/attendance/report" class="nav-item"><span class="nav-icon">📊</span> Attendance Report</a>
+        <a href="/marks/add" class="nav-item"><span class="nav-icon">📝</span> Add Marks</a>
+    </div>
+</aside>
+<div class="main">
+    <div class="topbar">
+        <div><div class="topbar-title">Students</div><div class="topbar-sub" th:text="'Total: ' + ${totalCount} + ' active students'">Students</div></div>
+        <a href="/students/new" class="btn btn-primary" id="add-student-btn">+ Add Student</a>
+    </div>
+    <div class="content">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Search -->
+        <form method="get" action="/students" class="search-bar">
+            <input type="text" name="search" class="form-control" placeholder="Search by name or course..." th:value="${search}" id="student-search" />
+            <button type="submit" class="btn btn-primary" id="search-btn">🔍 Search</button>
+            <a href="/students" class="btn btn-secondary">Clear</a>
+        </form>
+
+        <!-- Table -->
+        <div class="card">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Course</th><th>Year</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s, stat : ${students}">
+                            <td th:text="${stat.count}">1</td>
+                            <td><strong th:text="${s.name}">Name</strong></td>
+                            <td th:text="${s.email}">email</td>
+                            <td th:text="${s.phone}">phone</td>
+                            <td th:text="${s.course}">course</td>
+                            <td>Year <span th:text="${s.year}">1</span></td>
+                            <td>
+                                <div style="display:flex;gap:0.4rem;">
+                                    <a th:href="@{/students/{id}/view(id=${s.id})}" class="btn btn-sm btn-success" th:id="'view-' + ${s.id}">👁 View</a>
+                                    <a th:href="@{/students/{id}/edit(id=${s.id})}" class="btn btn-sm btn-secondary" th:id="'edit-' + ${s.id}">✏️ Edit</a>
+                                    <form th:action="@{/students/{id}/delete(id=${s.id})}" method="post" style="display:inline;" onsubmit="return confirm('Delete this student?')">
+                                        <button type="submit" class="btn btn-sm btn-danger" th:id="'delete-' + ${s.id}">🗑 Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(students)}">
+                            <td colspan="7" style="text-align:center;padding:2rem;color:var(--text-muted);">No students found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="footer">© 2024 Student Management System</div>
+</div>
+</body>
+</html>

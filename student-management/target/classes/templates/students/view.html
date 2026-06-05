@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${student.name} + ' | SMS'">Student Profile</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><h1>📚 SMS</h1><p>Student Management System</p></div>
+    <div class="nav-section">
+        <div class="nav-section-label">Main</div>
+        <a href="/" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="/students" class="nav-item active"><span class="nav-icon">👥</span> Students</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-label">Academics</div>
+        <a href="/attendance/mark" class="nav-item"><span class="nav-icon">📋</span> Mark Attendance</a>
+        <a href="/attendance/report" class="nav-item"><span class="nav-icon">📊</span> Attendance Report</a>
+        <a href="/marks/add" class="nav-item"><span class="nav-icon">📝</span> Add Marks</a>
+    </div>
+</aside>
+<div class="main">
+    <div class="topbar">
+        <div><div class="topbar-title" th:text="${student.name}">Student</div><div class="topbar-sub" th:text="${student.course} + ' | Year ' + ${student.year}"></div></div>
+        <div style="display:flex;gap:0.75rem;">
+            <a th:href="@{/students/{id}/edit(id=${student.id})}" class="btn btn-secondary">✏️ Edit</a>
+            <a href="/students" class="btn btn-secondary">← Back</a>
+        </div>
+    </div>
+    <div class="content">
+
+        <!-- Profile Card -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+            <div class="card">
+                <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+                    <div style="width:56px;height:56px;background:rgba(79,70,229,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">👤</div>
+                    <div>
+                        <div style="font-size:1.1rem;font-weight:700;" th:text="${student.name}">Name</div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);" th:text="'#' + ${student.id}">ID</div>
+                    </div>
+                </div>
+                <div style="display:grid;gap:0.6rem;font-size:0.875rem;">
+                    <div><span style="color:var(--text-muted);">📧 </span><span th:text="${student.email}"></span></div>
+                    <div><span style="color:var(--text-muted);">📞 </span><span th:text="${student.phone}"></span></div>
+                    <div><span style="color:var(--text-muted);">🎓 </span><span th:text="${student.course} + ' - Year ' + ${student.year}"></span></div>
+                    <div th:if="${student.address}"><span style="color:var(--text-muted);">📍 </span><span th:text="${student.address}"></span></div>
+                </div>
+            </div>
+
+            <!-- Performance Summary -->
+            <div style="display:grid;gap:1rem;">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(16,185,129,0.15);color:#10b981;">📋</div>
+                    <div class="stat-info">
+                        <div class="num" th:text="${attendancePct} + '%'">0%</div>
+                        <div class="label">Attendance Rate</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(79,70,229,0.15);color:#818cf8;">📝</div>
+                    <div class="stat-info">
+                        <div class="num" th:text="${avgMarks} + '%'">0%</div>
+                        <div class="label">Average Marks</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Marks Table -->
+        <div class="card" style="margin-bottom:1.5rem;">
+            <div class="page-header">
+                <div><div class="page-title" style="font-size:1.1rem;">📝 Marks Record</div></div>
+                <a th:href="@{/marks/report/{id}(id=${student.id})}" class="btn btn-sm btn-secondary">Full Report</a>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>Subject</th><th>Exam Type</th><th>Marks</th><th>Max</th><th>%</th><th>Grade</th></tr></thead>
+                    <tbody>
+                        <tr th:each="m : ${marks}">
+                            <td th:text="${m.subject.name}">Subject</td>
+                            <td th:text="${m.examType}">Exam</td>
+                            <td th:text="${m.marksObtained}">0</td>
+                            <td th:text="${m.maxMarks}">100</td>
+                            <td th:text="${#numbers.formatDecimal(m.percentage, 1, 1)} + '%'">0%</td>
+                            <td>
+                                <span th:class="${m.grade == 'F'} ? 'badge badge-fail' : (${m.grade == 'A+'} ? 'badge badge-a-plus' : 'badge badge-pass')"
+                                      th:text="${m.grade}">A</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(marks)}">
+                            <td colspan="6" style="text-align:center;color:var(--text-muted);padding:1.5rem;">No marks recorded. <a th:href="@{/marks/add}">Add marks →</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Attendance Table -->
+        <div class="card">
+            <div class="page-title" style="font-size:1.1rem;margin-bottom:1rem;">📋 Attendance History</div>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>Date</th><th>Subject</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr th:each="a : ${attendance}">
+                            <td th:text="${a.date}">Date</td>
+                            <td th:text="${a.subject.name}">Subject</td>
+                            <td>
+                                <span th:class="'badge badge-' + ${a.status.name().toLowerCase()}"
+                                      th:text="${a.status}">PRESENT</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(attendance)}">
+                            <td colspan="3" style="text-align:center;color:var(--text-muted);padding:1.5rem;">No attendance records. <a href="/attendance/mark">Mark attendance →</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="footer">© 2024 Student Management System</div>
+</div>
+</body>
+</html>

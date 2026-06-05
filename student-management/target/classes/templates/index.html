@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Student Management System</title>
+    <meta name="description" content="Student Management System - Manage student records, attendance, and marks.">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <h1>📚 SMS</h1>
+        <p>Student Management System</p>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-label">Main</div>
+        <a href="/" class="nav-item active"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="/students" class="nav-item"><span class="nav-icon">👥</span> Students</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-label">Academics</div>
+        <a href="/attendance/mark" class="nav-item"><span class="nav-icon">📋</span> Mark Attendance</a>
+        <a href="/attendance/report" class="nav-item"><span class="nav-icon">📊</span> Attendance Report</a>
+        <a href="/marks/add" class="nav-item"><span class="nav-icon">📝</span> Add Marks</a>
+    </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+    <div class="topbar">
+        <div>
+            <div class="topbar-title">Dashboard</div>
+            <div class="topbar-sub">Welcome to Student Management System</div>
+        </div>
+        <a href="/students/new" class="btn btn-primary" id="add-student-btn">+ Add Student</a>
+    </div>
+
+    <div class="content">
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(79,70,229,0.15);color:#818cf8;">👥</div>
+                <div class="stat-info">
+                    <div class="num" th:text="${totalStudents}">0</div>
+                    <div class="label">Total Students</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(16,185,129,0.15);color:#10b981;">📋</div>
+                <div class="stat-info">
+                    <div class="num" th:text="${totalAttendance}">0</div>
+                    <div class="label">Attendance Records</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(245,158,11,0.15);color:#f59e0b;">📝</div>
+                <div class="stat-info">
+                    <div class="num">Active</div>
+                    <div class="label">System Status</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Students -->
+        <div class="card">
+            <div class="page-header">
+                <div>
+                    <div class="page-title">Recent Students</div>
+                    <div class="page-sub">Last 5 added students</div>
+                </div>
+                <a href="/students" class="btn btn-secondary">View All</a>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th><th>Course</th><th>Year</th><th>Email</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="student : ${recentStudents}">
+                            <td><strong th:text="${student.name}">Name</strong></td>
+                            <td th:text="${student.course}">Course</td>
+                            <td>Year <span th:text="${student.year}">1</span></td>
+                            <td th:text="${student.email}">email</td>
+                            <td>
+                                <a th:href="@{/students/{id}/view(id=${student.id})}" class="btn btn-sm btn-success">View</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentStudents)}">
+                            <td colspan="5" style="text-align:center;color:var(--text-muted);padding:2rem;">No students added yet. <a href="/students/new">Add first student →</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1.5rem;">
+            <a href="/students/new" class="card" style="display:flex;align-items:center;gap:1rem;cursor:pointer;text-decoration:none;" id="quick-add-student">
+                <span style="font-size:1.75rem;">➕</span>
+                <div><strong>Add Student</strong><div style="font-size:0.8rem;color:var(--text-muted);">Register new student</div></div>
+            </a>
+            <a href="/attendance/mark" class="card" style="display:flex;align-items:center;gap:1rem;cursor:pointer;" id="quick-attendance">
+                <span style="font-size:1.75rem;">📋</span>
+                <div><strong>Mark Attendance</strong><div style="font-size:0.8rem;color:var(--text-muted);">Record today's attendance</div></div>
+            </a>
+            <a href="/marks/add" class="card" style="display:flex;align-items:center;gap:1rem;cursor:pointer;" id="quick-marks">
+                <span style="font-size:1.75rem;">📝</span>
+                <div><strong>Add Marks</strong><div style="font-size:0.8rem;color:var(--text-muted);">Enter exam results</div></div>
+            </a>
+        </div>
+    </div>
+
+    <div class="footer">© 2024 Student Management System. Built with Spring Boot &amp; Thymeleaf.</div>
+</div>
+</body>
+</html>

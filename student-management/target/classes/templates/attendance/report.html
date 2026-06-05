@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Report | SMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><h1>📚 SMS</h1><p>Student Management System</p></div>
+    <div class="nav-section">
+        <div class="nav-section-label">Main</div>
+        <a href="/" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="/students" class="nav-item"><span class="nav-icon">👥</span> Students</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-label">Academics</div>
+        <a href="/attendance/mark" class="nav-item"><span class="nav-icon">📋</span> Mark Attendance</a>
+        <a href="/attendance/report" class="nav-item active"><span class="nav-icon">📊</span> Attendance Report</a>
+        <a href="/marks/add" class="nav-item"><span class="nav-icon">📝</span> Add Marks</a>
+    </div>
+</aside>
+<div class="main">
+    <div class="topbar">
+        <div><div class="topbar-title">Attendance Report</div><div class="topbar-sub" th:text="'Records for: ' + ${reportDate}"></div></div>
+        <a href="/attendance/mark" class="btn btn-primary">+ Mark Attendance</a>
+    </div>
+    <div class="content">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <!-- Date Filter -->
+        <form method="get" action="/attendance/report" class="search-bar" style="max-width:400px;">
+            <input type="date" name="date" class="form-control" th:value="${reportDate}" id="report-date" />
+            <button type="submit" class="btn btn-primary" id="filter-date-btn">📊 Load Report</button>
+        </form>
+
+        <!-- Records Table -->
+        <div class="card">
+            <div class="page-header">
+                <div>
+                    <div class="page-title" style="font-size:1.1rem;" th:text="'Attendance - ' + ${reportDate}">Report</div>
+                    <div class="page-sub" th:text="${#lists.size(records)} + ' records found'"></div>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>#</th><th>Student</th><th>Subject</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        <tr th:each="a, stat : ${records}">
+                            <td th:text="${stat.count}">1</td>
+                            <td>
+                                <strong th:text="${a.student.name}">Name</strong>
+                                <div style="font-size:0.75rem;color:var(--text-muted);" th:text="${a.student.course}">Course</div>
+                            </td>
+                            <td th:text="${a.subject.name}">Subject</td>
+                            <td>
+                                <span th:class="'badge badge-' + ${a.status.name().toLowerCase()}" th:text="${a.status}">PRESENT</span>
+                            </td>
+                            <td>
+                                <form th:action="@{/attendance/{id}/delete(id=${a.id})}" method="post" onsubmit="return confirm('Delete this record?')">
+                                    <button type="submit" class="btn btn-sm btn-danger" th:id="'del-att-' + ${a.id}">🗑</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(records)}">
+                            <td colspan="5" style="text-align:center;color:var(--text-muted);padding:2rem;">No attendance records for this date.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="footer">© 2024 Student Management System</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${student.name} + ' - Marks Report | SMS'">Marks Report</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><h1>📚 SMS</h1><p>Student Management System</p></div>
+    <div class="nav-section">
+        <div class="nav-section-label">Main</div>
+        <a href="/" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="/students" class="nav-item"><span class="nav-icon">👥</span> Students</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-label">Academics</div>
+        <a href="/attendance/mark" class="nav-item"><span class="nav-icon">📋</span> Mark Attendance</a>
+        <a href="/attendance/report" class="nav-item"><span class="nav-icon">📊</span> Attendance Report</a>
+        <a href="/marks/add" class="nav-item active"><span class="nav-icon">📝</span> Add Marks</a>
+    </div>
+</aside>
+<div class="main">
+    <div class="topbar">
+        <div>
+            <div class="topbar-title" th:text="${student.name} + ' - Marks Report'">Report</div>
+            <div class="topbar-sub" th:text="'Average: ' + ${avgPct} + '% | ' + ${student.course}"></div>
+        </div>
+        <div style="display:flex;gap:0.75rem;">
+            <a th:href="@{/students/{id}/view(id=${student.id})}" class="btn btn-secondary">← Student Profile</a>
+            <a href="/marks/add" class="btn btn-primary">+ Add Marks</a>
+        </div>
+    </div>
+    <div class="content">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <div class="card">
+            <!-- Summary stat -->
+            <div style="display:flex;align-items:center;gap:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);margin-bottom:1.5rem;">
+                <div class="stat-card" style="flex:1;border:none;padding:0;">
+                    <div class="stat-icon" style="background:rgba(79,70,229,0.15);color:#818cf8;">📝</div>
+                    <div class="stat-info">
+                        <div class="num" th:text="${#lists.size(marks)}">0</div>
+                        <div class="label">Total Exams</div>
+                    </div>
+                </div>
+                <div class="stat-card" style="flex:1;border:none;padding:0;">
+                    <div class="stat-icon" style="background:rgba(16,185,129,0.15);color:#10b981;">📊</div>
+                    <div class="stat-info">
+                        <div class="num" th:text="${avgPct} + '%'">0%</div>
+                        <div class="label">Average Score</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>Subject</th><th>Exam Type</th><th>Obtained</th><th>Max</th><th>Percentage</th><th>Grade</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="m, stat : ${marks}">
+                            <td th:text="${stat.count}">1</td>
+                            <td th:text="${m.subject.name}">Subject</td>
+                            <td th:text="${m.examType}">Mid-Term</td>
+                            <td th:text="${m.marksObtained}">0</td>
+                            <td th:text="${m.maxMarks}">100</td>
+                            <td>
+                                <div th:text="${#numbers.formatDecimal(m.percentage, 1, 1)} + '%'">0%</div>
+                                <div class="progress-bar" style="width:120px;">
+                                    <div class="progress-fill"
+                                         th:style="'width:' + ${m.percentage} + '%;background:' + (${m.percentage >= 75} ? '#10b981' : (${m.percentage >= 50} ? '#f59e0b' : '#ef4444'))"></div>
+                                </div>
+                            </td>
+                            <td>
+                                <span th:class="${m.grade == 'F'} ? 'badge badge-fail' : (${m.grade == 'A+'} ? 'badge badge-a-plus' : 'badge badge-pass')"
+                                      th:text="${m.grade}">A</span>
+                            </td>
+                            <td>
+                                <form th:action="@{/marks/{id}/delete(id=${m.id})}" method="post" onsubmit="return confirm('Delete?')">
+                                    <input type="hidden" name="studentId" th:value="${student.id}" />
+                                    <button type="submit" class="btn btn-sm btn-danger" th:id="'del-marks-' + ${m.id}">🗑</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(marks)}">
+                            <td colspan="8" style="text-align:center;color:var(--text-muted);padding:2rem;">No marks recorded yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="footer">© 2024 Student Management System</div>
+</div>
+</body>
+</html>
